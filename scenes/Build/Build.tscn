@@ -1,0 +1,196 @@
+[gd_scene load_steps=4 format=3 uid="uid://bagpokbte2dbq"]
+
+[ext_resource type="Script" uid="uid://c44exr2mjyi4p" path="res://script/Build/Build.gd" id="1_7s2i3"]
+[ext_resource type="Script" uid="uid://xisgv7b86uu" path="res://script/Map/MainMenuButton.gd" id="2_xv4yj"]
+[ext_resource type="Script" uid="uid://dq23lh3xm1rvf" path="res://script/Build/SaveDeckButton.gd" id="3_save_deck_button"]
+
+[node name="Build" type="Control"]
+layout_mode = 3
+anchors_preset = 0
+script = ExtResource("1_7s2i3")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 0
+offset_right = 1152.0
+offset_bottom = 648.0
+color = Color(1, 1, 1, 0.203922)
+
+[node name="Title" type="Label" parent="."]
+layout_mode = 0
+offset_left = 444.0
+offset_top = 6.0
+offset_right = 686.0
+offset_bottom = 44.0
+
+[node name="MainContainer" type="Control" parent="."]
+anchors_preset = 0
+offset_right = 1152.0
+offset_bottom = 648.0
+
+[node name="LeftPanel" type="Control" parent="MainContainer"]
+anchors_preset = 0
+offset_right = 576.0
+offset_bottom = 648.0
+
+[node name="CardPoolLabel" type="Label" parent="MainContainer/LeftPanel"]
+layout_mode = 0
+offset_left = 17.0
+offset_top = 14.0
+offset_right = 360.0
+offset_bottom = 46.0
+text = "卡牌池"
+
+[node name="SearchBar" type="LineEdit" parent="MainContainer/LeftPanel"]
+layout_mode = 0
+offset_left = 18.0
+offset_top = 42.0
+offset_right = 86.5625
+offset_bottom = 73.0
+placeholder_text = "查询"
+
+[node name="CardPoolScroll" type="ScrollContainer" parent="MainContainer/LeftPanel"]
+layout_mode = 0
+offset_left = 16.0
+offset_top = 93.0
+offset_right = 509.0
+offset_bottom = 633.0
+
+[node name="CardPoolGrid" type="GridContainer" parent="MainContainer/LeftPanel/CardPoolScroll"]
+layout_mode = 2
+columns = 4
+
+[node name="RightPanel" type="Control" parent="MainContainer"]
+anchors_preset = 0
+offset_left = 576.0
+offset_right = 1152.0
+offset_bottom = 648.0
+
+[node name="DeckInfo" type="HBoxContainer" parent="MainContainer/RightPanel"]
+layout_mode = 0
+offset_left = 182.0
+offset_top = 8.0
+offset_right = 296.0
+offset_bottom = 47.0
+
+[node name="DeckLabel" type="Label" parent="MainContainer/RightPanel/DeckInfo"]
+layout_mode = 2
+text = "我的卡组"
+
+[node name="DeckScroll" type="ScrollContainer" parent="MainContainer/RightPanel"]
+layout_mode = 0
+offset_left = 177.0
+offset_top = 89.0
+offset_right = 553.0
+offset_bottom = 629.0
+
+[node name="DeckGrid" type="GridContainer" parent="MainContainer/RightPanel/DeckScroll"]
+layout_mode = 2
+columns = 3
+
+[node name="ButtonContainer" type="HBoxContainer" parent="MainContainer/RightPanel"]
+layout_mode = 0
+offset_left = 179.0
+offset_top = 42.0
+offset_right = 344.0
+offset_bottom = 73.0
+
+[node name="ClearDeck" type="Button" parent="MainContainer/RightPanel/ButtonContainer"]
+layout_mode = 2
+text = "清空卡组"
+
+[node name="CardDetailPanel" type="Panel" parent="."]
+visible = false
+layout_mode = 0
+offset_left = 526.0
+offset_top = 206.0
+offset_right = 731.0
+offset_bottom = 472.0
+
+[node name="DetailName" type="Label" parent="CardDetailPanel"]
+layout_mode = 0
+offset_left = 10.0
+offset_top = 10.0
+offset_right = 195.0
+offset_bottom = 40.0
+text = "卡牌名称"
+horizontal_alignment = 1
+
+[node name="DetailImage" type="TextureRect" parent="CardDetailPanel"]
+texture_filter = 1
+layout_mode = 0
+offset_left = 10.0
+offset_top = 50.0
+offset_right = 195.0
+offset_bottom = 150.0
+
+[node name="DetailCost" type="Label" parent="CardDetailPanel"]
+layout_mode = 0
+offset_left = 10.0
+offset_top = 160.0
+offset_right = 195.0
+offset_bottom = 180.0
+text = "费用: 0"
+horizontal_alignment = 1
+
+[node name="DetailDescription" type="RichTextLabel" parent="CardDetailPanel"]
+layout_mode = 0
+offset_left = 10.0
+offset_top = 190.0
+offset_right = 195.0
+offset_bottom = 256.0
+bbcode_enabled = true
+text = "卡牌描述"
+
+[node name="MessagePanel" type="Panel" parent="."]
+visible = false
+layout_mode = 0
+offset_left = 510.0
+offset_top = 261.0
+offset_right = 659.0
+offset_bottom = 431.0
+
+[node name="MessageLabel" type="Label" parent="MessagePanel"]
+layout_mode = 0
+offset_left = 35.0
+offset_top = 40.0
+offset_right = 115.0
+offset_bottom = 137.0
+
+[node name="OKButton" type="Button" parent="MessagePanel"]
+layout_mode = 0
+offset_left = 122.0
+offset_top = 5.0
+offset_right = 142.0
+offset_bottom = 25.0
+
+[node name="BackButton" type="Button" parent="."]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 1050.0
+offset_top = 10.0
+offset_right = 1145.0
+offset_bottom = 50.0
+grow_horizontal = 0
+grow_vertical = 0
+text = "返回主菜单"
+script = ExtResource("2_xv4yj")
+
+[node name="SaveButton" type="Button" parent="."]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 835.0
+offset_top = 42.0
+offset_right = 907.0
+offset_bottom = 73.0
+grow_horizontal = 0
+grow_vertical = 0
+text = "保存卡组"
+script = ExtResource("3_save_deck_button")

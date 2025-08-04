@@ -1,0 +1,43 @@
+[gd_scene load_steps=3 format=3 uid="uid://dd8b3j1kxa0kb"]
+
+[ext_resource type="Script" uid="uid://ys3466sxfvu" path="res://script/Map/Map.gd" id="1_7s2i3"]
+[ext_resource type="Script" path="res://script/Map/Player.gd" id="2_player"]
+
+[node name="Map" type="Control"]
+layout_mode = 3
+anchors_preset = 0
+script = ExtResource("1_7s2i3")
+
+[node name="Background" type="ColorRect" parent="."]
+offset_right = 1400.0
+offset_bottom = 800.0
+color = Color(0.1, 0.1, 0.2, 1)
+
+[node name="NodesContainer" type="Node2D" parent="."]
+
+[node name="Player" type="Node2D" parent="."]
+script = ExtResource("2_player")
+
+[node name="PlayerSprite" type="Sprite2D" parent="Player"]
+modulate = Color(0.2, 0.8, 1, 1)
+
+[node name="BattleButton" type="Button" parent="."]
+offset_left = 50.0
+offset_top = 600.0
+offset_right = 250.0
+offset_bottom = 650.0
+text = "发起战斗"
+
+[node name="BackButton" type="Button" parent="."]
+offset_left = 50.0
+offset_top = 700.0
+offset_right = 150.0
+offset_bottom = 750.0
+text = "返回"
+
+[node name="ProgressLabel" type="Label" parent="."]
+offset_left = 50.0
+offset_top = 50.0
+offset_right = 200.0
+offset_bottom = 100.0
+text = "进度: 0/7"

@@ -1,0 +1,38 @@
+[gd_scene load_steps=2 format=3 uid="uid://babo6a4m4tb6p"]
+
+[ext_resource type="Script" uid="uid://ctgk80wdosyx5" path="res://script/Build/CardItem.gd" id="1_5nic4"]
+
+[node name="CardItem" type="TextureButton"]
+custom_minimum_size = Vector2(120, 160)
+script = ExtResource("1_5nic4")
+
+[node name="CardImage" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="CardCost" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -30.0
+offset_top = 5.0
+offset_right = -5.0
+offset_bottom = 25.0
+grow_horizontal = 0
+
+[node name="CardName" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 5.0
+offset_top = -30.0
+offset_right = -5.0
+offset_bottom = -5.0
+grow_horizontal = 2

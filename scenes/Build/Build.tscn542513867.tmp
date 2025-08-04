@@ -1,0 +1,79 @@
+[gd_scene load_steps=2 format=3 uid="uid://bagpokbte2dbq"]
+
+[ext_resource type="Script" uid="uid://c44exr2mjyi4p" path="res://script/Build/Build.gd" id="1_7s2i3"]
+
+[node name="Build" type="Control"]
+layout_mode = 3
+anchors_preset = 0
+script = ExtResource("1_7s2i3")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="Title" type="Label" parent="."]
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 23.0
+
+[node name="MainContainer" type="HBoxContainer" parent="."]
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="LeftPanel" type="VBoxContainer" parent="MainContainer"]
+layout_mode = 2
+
+[node name="CardPoolLabel" type="Label" parent="MainContainer/LeftPanel"]
+layout_mode = 2
+
+[node name="SearchBar" type="LineEdit" parent="MainContainer/LeftPanel"]
+layout_mode = 2
+
+[node name="CardPoolScroll" type="ScrollContainer" parent="MainContainer/LeftPanel"]
+layout_mode = 2
+
+[node name="CardPoolGrid" type="GridContainer" parent="MainContainer/LeftPanel/CardPoolScroll"]
+layout_mode = 2
+
+[node name="RightPanel" type="VBoxContainer" parent="MainContainer"]
+layout_mode = 2
+
+[node name="DeckInfo" type="HBoxContainer" parent="MainContainer/RightPanel"]
+layout_mode = 2
+
+[node name="DeckLabel" type="Label" parent="MainContainer/RightPanel/DeckInfo"]
+layout_mode = 2
+
+[node name="DeckScroll" type="ScrollContainer" parent="MainContainer/RightPanel"]
+layout_mode = 2
+
+[node name="DeckGrid" type="GridContainer" parent="MainContainer/RightPanel/DeckScroll"]
+layout_mode = 2
+
+[node name="ButtonContainer" type="HBoxContainer" parent="MainContainer/RightPanel"]
+layout_mode = 2
+
+[node name="ClearDeck" type="Button" parent="MainContainer/RightPanel/ButtonContainer"]
+layout_mode = 2
+
+[node name="CardDetailPanel" type="Panel" parent="."]
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="MessagePanel" type="Panel" parent="."]
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="MessageLabel" type="Label" parent="MessagePanel"]
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 23.0
+
+[node name="OKButton" type="Button" parent="MessagePanel"]
+layout_mode = 0
+offset_right = 8.0
+offset_bottom = 8.0
