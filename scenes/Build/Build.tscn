@@ -121,47 +121,98 @@ layout_mode = 0
 offset_left = 10.0
 offset_top = 50.0
 offset_right = 195.0
-offset_bottom = 150.0
+offset_bottom = 130.0
+expand_mode = 1
+stretch_mode = 5
 
 [node name="DetailCost" type="Label" parent="CardDetailPanel"]
 layout_mode = 0
 offset_left = 10.0
-offset_top = 160.0
+offset_top = 140.0
 offset_right = 195.0
-offset_bottom = 180.0
+offset_bottom = 160.0
 text = "费用: 0"
 horizontal_alignment = 1
 
 [node name="DetailDescription" type="RichTextLabel" parent="CardDetailPanel"]
 layout_mode = 0
 offset_left = 10.0
-offset_top = 190.0
+offset_top = 170.0
 offset_right = 195.0
-offset_bottom = 256.0
+offset_bottom = 246.0
 bbcode_enabled = true
 text = "卡牌描述"
+fit_content = true
+scroll_following = true
 
 [node name="MessagePanel" type="Panel" parent="."]
 visible = false
-layout_mode = 0
-offset_left = 510.0
-offset_top = 261.0
-offset_right = 659.0
-offset_bottom = 431.0
+self_modulate = Color(0, 0, 0, 0.5)
+z_index = 100
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 
-[node name="MessageLabel" type="Label" parent="MessagePanel"]
-layout_mode = 0
-offset_left = 35.0
-offset_top = 40.0
-offset_right = 115.0
-offset_bottom = 137.0
+[node name="MessageContent" type="Panel" parent="MessagePanel"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = 390.0
+offset_top = 200.0
+offset_right = 790.0
+offset_bottom = 400.0
+grow_horizontal = 2
+grow_vertical = 2
 
-[node name="OKButton" type="Button" parent="MessagePanel"]
-layout_mode = 0
-offset_left = 122.0
-offset_top = 5.0
-offset_right = 142.0
-offset_bottom = 25.0
+[node name="MessageTitle" type="Label" parent="MessagePanel/MessageContent"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 10.0
+offset_top = 10.0
+offset_right = -10.0
+offset_bottom = 40.0
+grow_horizontal = 2
+text = "提示"
+horizontal_alignment = 1
+
+[node name="MessageLabel" type="Label" parent="MessagePanel/MessageContent"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -150.0
+offset_top = -10.0
+offset_right = 150.0
+offset_bottom = 50.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "消息内容"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="OKButton" type="Button" parent="MessagePanel/MessageContent"]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -30.0
+offset_top = -40.0
+offset_right = 30.0
+offset_bottom = -10.0
+grow_horizontal = 2
+grow_vertical = 0
+text = "OK"
 
 [node name="BackButton" type="Button" parent="."]
 layout_mode = 1

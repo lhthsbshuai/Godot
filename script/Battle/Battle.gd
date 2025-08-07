@@ -9,6 +9,7 @@ var data_manager: DataManager
 # 节点引用
 @onready var player_sprite: TextureRect = $BattleArea/PlayerArea/PlayerSprite
 @onready var player_info: Label = $BattleArea/PlayerArea/PlayerInfo
+@onready var player_detail: RichTextLabel = $BattleArea/PlayerDetails/PlayerDetailsLabel
 @onready var enemy_sprite: TextureRect = $BattleArea/EnemyArea/EnemySprite
 @onready var enemy_info: Label = $BattleArea/EnemyArea/EnemyInfo
 @onready var enemy_details: RichTextLabel = $BattleArea/EnemyDetails/EnemyDetailsLabel
@@ -17,13 +18,16 @@ var data_manager: DataManager
 @onready var deck_label: Label = $CardArea/DeckLabel
 @onready var discard_label: Label = $CardArea/DiscardLabel
 @onready var left_mana_label: Label = $BattleArea/PlayerArea/LeftMana
+@onready var message_panel: Panel = $MessagePanel
+@onready var message_label: Label = $MessagePanel/MessageContent/MessageLabel
+@onready var ok_button: Button = $MessagePanel/MessageContent/OKButton
 
 # 卡牌相关
 var battle_card_scene: PackedScene
 var current_cards: Array = []
 
 # 战斗数据
-var current_enemy_id: int = 1
+var current_enemy_id: int
 var player_deck: Array = []
 
 func _ready():
@@ -48,6 +52,10 @@ func initialize_managers():
 	# 数据管理器
 	data_manager = preload("res://script/Build/DataManager.gd").new()
 	add_child(data_manager)
+	
+	# 等待数据加载完成
+	await data_manager.data_loaded
+	print("数据管理器初始化完成")
 
 # 连接信号
 func connect_signals():
@@ -61,18 +69,30 @@ func connect_signals():
 	battle_manager.discard_changed.connect(_on_discard_changed)
 	battle_manager.battle_ended.connect(_on_battle_ended)
 	
+	# 玩家属性信号
+	battle_manager.player_stats.stats_changed.connect(_on_player_stats_changed)
+	
 	# 按钮信号
 	if turn_end_button:
 		turn_end_button.pressed.connect(_on_turn_end_pressed)
+	
+	# 消息面板信号
+	if ok_button:
+		ok_button.pressed.connect(_on_ok_button_pressed)
 
 # 初始化战斗
 func initialize_battle():
-	# 从全局变量或参数获取敌人ID和玩家卡组
-	# 这里暂时使用默认值
-	current_enemy_id = 1
+	# 设置默认敌人ID（如果还没有设置的话）
+	if current_enemy_id == 0:
+		current_enemy_id = 1
+	
+	print("初始化战斗，敌人ID: ", current_enemy_id)
 	
 	# 加载玩家卡组（这里应该从DeckBuilder获取）
 	load_player_deck()
+	
+	# 加载敌人数据
+	load_enemy_data()
 	
 	# 初始化战斗
 	battle_manager.initialize_battle(current_enemy_id, player_deck)
@@ -121,6 +141,23 @@ func load_player_deck():
 		
 		print("默认卡组加载完成，共 ", player_deck.size(), " 张牌")
 
+# 加载敌人数据
+func load_enemy_data():
+	var all_enemies = data_manager.get_all_enemies()
+	print("加载敌人数据，当前敌人ID: ", current_enemy_id)
+	print("可用敌人数量: ", all_enemies.size())
+	
+	# 查找指定ID的敌人
+	for enemy_data in all_enemies:
+		print("检查敌人ID: ", enemy_data.get("id"), " 名称: ", enemy_data.get("name"))
+		if enemy_data.get("id") == current_enemy_id:
+			# 设置敌人数据到战斗管理器
+			battle_manager.set_enemy_data(enemy_data)
+			print("成功加载敌人: ", enemy_data.get("name", ""))
+			return
+	
+	print("警告: 未找到ID为 ", current_enemy_id, " 的敌人")
+
 # 更新显示
 func update_display():
 	update_enemy_info()
@@ -134,18 +171,48 @@ func update_display():
 		discard_label.text = "弃牌区: " + str(battle_manager.player_discard.size())
 	
 	# 初始化能量显示
-	update_mana_display(battle_manager.player_energy, battle_manager.max_energy)
+	update_mana_display(battle_manager.player_stats.get_current_energy(), battle_manager.player_stats.get_max_energy())
 
 # 更新敌人信息
 func update_enemy_info():
 	if enemy_details:
-		enemy_details.text = battle_manager.get_enemy_info_text()
+		var enemy_data = battle_manager.enemy_data
+		var enemy_info = "[b]敌人详细信息[/b]\n\n"
+		
+		if not enemy_data.is_empty():
+			enemy_info += "名称: " + enemy_data.get("name", "未知") + "\n"
+			enemy_info += "生命值: " + str(battle_manager.enemy_hp) + "/" + str(battle_manager.enemy_max_hp) + "\n"
+			enemy_info += "意图: " + battle_manager.enemy_intent + "\n"
+			enemy_info += "描述: " + enemy_data.get("description", "无描述") + "\n"
+		else:
+			enemy_info += "生命值: " + str(battle_manager.enemy_hp) + "/" + str(battle_manager.enemy_max_hp) + "\n"
+			enemy_info += "意图: " + battle_manager.enemy_intent + "\n"
+		
+		enemy_details.text = enemy_info
 
 # 更新玩家信息
 func update_player_info():
+	# 更新简单的玩家信息（在PlayerInfo中）
 	if player_info:
-		var info = battle_manager.get_player_info_text()
-		player_info.text = "玩家\nHP: " + str(battle_manager.player_hp) + "/" + str(battle_manager.player_max_hp) + "\n手牌: " + str(battle_manager.player_hand.size())
+		var stats = battle_manager.player_stats
+		player_info.text = "玩家\nHP: " + str(stats.get_current_hp()) + "/" + str(stats.get_max_hp()) + "\n手牌: " + str(battle_manager.player_hand.size())
+	
+	# 更新详细的玩家信息（在PlayerDetail中）
+	if player_detail:
+		var stats = battle_manager.player_stats
+		var detail_info = "[b]玩家详细信息[/b]\n\n"
+		detail_info += "等级: " + str(stats.get_current_level()) + "\n"
+		detail_info += "经验: " + str(stats.get_current_exp()) + "/" + str(stats.get_exp_to_next_level()) + "\n"
+		detail_info += "生命值: " + str(stats.get_current_hp()) + "/" + str(stats.get_max_hp()) + "\n"
+		detail_info += "能量: " + str(stats.get_current_energy()) + "/" + str(stats.get_max_energy()) + "\n"
+		detail_info += "基础攻击力: " + str(stats.get_base_attack()) + "\n"
+		detail_info += "幸运值: " + str(stats.get_luck()) + "\n"
+		detail_info += "手牌: " + str(battle_manager.player_hand.size())
+		
+		player_detail.text = detail_info
+		print("PlayerDetails已更新: ", detail_info)
+	else:
+		print("警告: player_detail节点未找到")
 
 # 更新卡牌显示
 func update_card_display():
@@ -189,8 +256,6 @@ func _on_card_exited():
 func _on_turn_end_pressed():
 	battle_manager.end_player_turn()
 
-
-
 # 战斗状态改变
 func _on_battle_state_changed(new_state: BattleManager.BattleState):
 	match new_state:
@@ -205,11 +270,15 @@ func _on_battle_state_changed(new_state: BattleManager.BattleState):
 			turn_end_button.text = "战斗结束"
 
 # 玩家生命值改变
-func _on_player_hp_changed(current: int, max_hp: int):
+func _on_player_hp_changed(_current: int, _max_hp: int):
+	update_player_info()
+
+# 玩家属性改变
+func _on_player_stats_changed():
 	update_player_info()
 
 # 敌人生命值改变
-func _on_enemy_hp_changed(current: int, max_hp: int):
+func _on_enemy_hp_changed(_current: int, _max_hp: int):
 	update_enemy_info()
 
 # 能量改变
@@ -218,7 +287,7 @@ func _on_energy_changed(current: int, max_energy: int):
 	update_mana_display(current, max_energy)
 
 # 手牌改变
-func _on_hand_changed(hand: Array):
+func _on_hand_changed(_hand: Array):
 	update_card_display()
 	update_player_info()  # 更新手牌数量显示
 
@@ -241,9 +310,58 @@ func update_mana_display(current: int, max_energy: int):
 func _on_battle_ended(victory: bool):
 	if victory:
 		print("战斗胜利！")
-		# 这里可以显示胜利界面或返回地图
-		get_tree().change_scene_to_file("res://scenes/Map/Map.tscn")
+		# 进入下一个战斗节点
+		enter_next_battle_node()
 	else:
 		print("战斗失败！")
-		# 这里可以显示失败界面或返回地图
+		# 显示失败消息面板
+		show_failure_message()
+
+# 显示失败消息
+func show_failure_message():
+	print("显示失败消息面板")
+	if message_panel and message_label:
+		message_label.text = "失败"
+		message_panel.visible = true
+		# 确保消息面板在最上层
+		message_panel.z_index = 100
+		print("失败消息面板已显示")
+	else:
+		print("警告: MessagePanel或MessageLabel未找到")
+
+# 确认按钮处理
+func _on_ok_button_pressed():
+	print("确认按钮被点击")
+	if message_panel:
+		message_panel.visible = false
+		print("消息面板已隐藏")
+		# 返回主菜单
+		if get_tree():
+			get_tree().change_scene_to_file("res://scenes/Main.tscn")
+			print("正在返回主菜单")
+		else:
+			print("警告: get_tree()返回null")
+	else:
+		print("警告: MessagePanel未找到")
+
+# 进入下一个战斗节点
+func enter_next_battle_node():
+	print("战斗胜利，通知地图管理器节点完成")
+	
+	# 使用一个简单的全局变量来传递战斗结果
+	# 在Godot中，我们可以使用Autoload或者直接使用全局变量
+	
+	# 方法：使用全局变量
+	# 设置全局变量表示战斗胜利
+	if not Engine.has_meta("battle_victory"):
+		Engine.set_meta("battle_victory", true)
+		Engine.set_meta("completed_enemy_id", current_enemy_id)
+	else:
+		Engine.set_meta("battle_victory", true)
+		Engine.set_meta("completed_enemy_id", current_enemy_id)
+	
+	print("战斗结果已保存，返回地图")
+	
+	# 返回地图，让玩家选择下一个节点
+	if get_tree():
 		get_tree().change_scene_to_file("res://scenes/Map/Map.tscn") 

@@ -1,5 +1,8 @@
 extends Node
 
+# 预加载类型
+const PlayerStats = preload("res://script/Battle/PlayerStats.gd")
+
 # 战斗管理器 - 负责管理战斗状态和逻辑
 
 # 战斗状态
@@ -15,19 +18,18 @@ var current_enemy_id: int = 1
 var player_deck: Array = []  # 牌堆
 var player_hand: Array = []  # 手牌
 var player_discard: Array = []  # 弃牌区
-var player_energy: int = 3
-var max_energy: int = 3
 
-# 玩家状态
-var player_hp: int = 100
-var player_max_hp: int = 100
-var player_block: int = 0
+# 卡牌效果管理器
+var card_effect_manager: Node
+
+# 玩家属性管理器
+var player_stats: PlayerStats
 
 # 敌人状态
-var enemy_hp: int = 50
-var enemy_max_hp: int = 50
-var enemy_block: int = 0
-var enemy_intent: String = "攻击"
+var enemy_hp: int
+var enemy_max_hp: int
+var enemy_intent: String
+var enemy_data: Dictionary = {}
 
 # 信号
 signal battle_state_changed(new_state: BattleState)
@@ -40,7 +42,37 @@ signal discard_changed(discard_count: int)
 signal battle_ended(victory: bool)
 
 func _ready():
-	pass
+	# 初始化玩家属性管理器
+	initialize_player_stats()
+	# 初始化卡牌效果管理器
+	initialize_card_effect_manager()
+
+# 初始化玩家属性管理器
+func initialize_player_stats():
+	player_stats = preload("res://script/Battle/PlayerStats.gd").new()
+	add_child(player_stats)
+	
+	# 从默认配置文件加载属性
+	player_stats.load_from_default_config()
+	
+	# 连接玩家属性信号
+	player_stats.hp_changed.connect(_on_player_hp_changed)
+	player_stats.energy_changed.connect(_on_player_energy_changed)
+	player_stats.level_changed.connect(_on_player_level_changed)
+	player_stats.exp_changed.connect(_on_player_exp_changed)
+
+# 初始化卡牌效果管理器
+func initialize_card_effect_manager():
+	card_effect_manager = preload("res://script/Battle/CardEffectManager.gd").new()
+	add_child(card_effect_manager)
+	card_effect_manager.initialize(self)
+
+# 设置敌人数据
+func set_enemy_data(enemy: Dictionary):
+	enemy_data = enemy
+	enemy_max_hp = enemy.get("hp")
+	enemy_hp = enemy_max_hp
+	enemy_intent = enemy.get("intent", "攻击")
 
 # 初始化战斗
 func initialize_battle(enemy_id: int, deck: Array):
@@ -49,15 +81,10 @@ func initialize_battle(enemy_id: int, deck: Array):
 	player_hand.clear()
 	player_discard.clear()
 	
-	# 初始化玩家状态
-	player_hp = player_max_hp
-	player_block = 0
-	player_energy = max_energy
-	
-	# 初始化敌人状态（这里应该从敌人数据中读取）
-	enemy_hp = enemy_max_hp
-	enemy_block = 0
-	enemy_intent = "攻击"
+	# 初始化敌人状态（从敌人数据读取）
+	if not enemy_data.is_empty():
+		enemy_hp = enemy_max_hp
+		enemy_intent = enemy_data.get("intent", "攻击")
 	
 	# 洗牌并抽初始手牌
 	shuffle_deck()
@@ -112,17 +139,20 @@ func reshuffle_discard():
 # 开始玩家回合
 func start_player_turn():
 	current_state = BattleState.PLAYER_TURN
-	player_energy = max_energy
-	player_block = 0
+	
+	# 玩家回合开始
+	player_stats.on_turn_start()
 	
 	# 抽一张牌
 	draw_cards(1)
 	
 	emit_signal("battle_state_changed", current_state)
-	emit_signal("energy_changed", player_energy, max_energy)
 
 # 结束玩家回合
 func end_player_turn():
+	# 玩家回合结束
+	player_stats.on_turn_end()
+	
 	# 手牌保留，不进入弃牌区
 	# 切换到敌人回合
 	start_enemy_turn()
@@ -137,31 +167,39 @@ func start_enemy_turn():
 
 # 执行敌人行动
 func execute_enemy_action():
-	# 这里应该根据敌人类型执行不同的行动
-	# 暂时简单实现
-	var damage = 10
-	player_take_damage(damage)
+	# 根据敌人数据执行行动
+	if not enemy_data.is_empty():
+		var actions = enemy_data.get("actions", [])
+		if actions.size() > 0:
+			# 暂时使用第一个行动
+			var action = actions[0]
+			var damage = action.get("damage")
+			enemy_intent = action.get("name", "攻击")
+			
+			print("敌人执行行动: ", enemy_intent, "，造成 ", damage, " 点伤害")
+			player_take_damage(damage)
+		else:
+			# 如果没有行动数据，不造成伤害
+			print("敌人没有行动数据")
+	else:
+		# 如果没有敌人数据，不造成伤害
+		print("没有敌人数据")
 	
 	# 切换到玩家回合
 	start_player_turn()
 
 # 玩家受到伤害
 func player_take_damage(damage: int):
-	var actual_damage = max(0, damage - player_block)
-	player_hp -= actual_damage
-	player_block = max(0, player_block - damage)
-	
-	emit_signal("player_hp_changed", player_hp, player_max_hp)
+	player_stats.take_damage(damage)
 	
 	# 检查玩家是否死亡
-	if player_hp <= 0:
+	if player_stats.is_dead():
 		end_battle(false)
 
 # 敌人受到伤害
 func enemy_take_damage(damage: int):
-	var actual_damage = max(0, damage - enemy_block)
-	enemy_hp -= actual_damage
-	enemy_block = max(0, enemy_block - damage)
+	enemy_hp -= damage
+	enemy_hp = max(0, enemy_hp)
 	
 	emit_signal("enemy_hp_changed", enemy_hp, enemy_max_hp)
 	
@@ -175,12 +213,11 @@ func use_card(card_data: Dictionary):
 		return
 	
 	var cost = card_data.get("cost", 0)
-	if player_energy < cost:
+	if not player_stats.has_enough_energy(cost):
 		return
 	
 	# 消耗能量
-	player_energy -= cost
-	emit_signal("energy_changed", player_energy, max_energy)
+	player_stats.consume_energy(cost)
 	
 	# 从手牌中移除卡牌并放入弃牌区
 	var card_index = -1
@@ -202,20 +239,11 @@ func use_card(card_data: Dictionary):
 
 # 执行卡牌效果
 func execute_card_effect(card_data: Dictionary):
-	var card_type = card_data.get("type", "")
-	var description = card_data.get("description", "")
-	
-	match card_type:
-		"攻击":
-			# 简单实现：造成8点伤害
-			enemy_take_damage(8)
-		"防御":
-			# 简单实现：获得5点格挡
-			player_block += 5
-			emit_signal("player_hp_changed", player_hp, player_max_hp)
-		_:
-			# 其他类型的卡牌
-			print("使用卡牌: ", card_data.get("name", ""))
+	# 使用卡牌效果管理器执行效果
+	if card_effect_manager:
+		card_effect_manager.execute_card_effect(card_data)
+	else:
+		print("卡牌效果管理器未初始化")
 
 # 结束战斗
 func end_battle(victory: bool):
@@ -227,14 +255,34 @@ func end_battle(victory: bool):
 func get_enemy_info_text() -> String:
 	var text = "[b]敌人信息[/b]\n\n"
 	text += "生命值: " + str(enemy_hp) + "/" + str(enemy_max_hp) + "\n"
-	text += "格挡: " + str(enemy_block) + "\n"
 	text += "意图: " + enemy_intent + "\n"
 	return text
 
 # 获取玩家信息文本
 func get_player_info_text() -> String:
 	var text = "[b]玩家信息[/b]\n\n"
-	text += "生命值: " + str(player_hp) + "/" + str(player_max_hp) + "\n"
-	text += "格挡: " + str(player_block) + "\n"
-	text += "能量: " + str(player_energy) + "/" + str(max_energy) + "\n"
-	return text 
+	text += "等级: " + str(player_stats.get_current_level()) + "\n"
+	text += "经验: " + str(player_stats.get_current_exp()) + "/" + str(player_stats.get_exp_to_next_level()) + "\n"
+	text += "生命值: " + str(player_stats.get_current_hp()) + "/" + str(player_stats.get_max_hp()) + "\n"
+	text += "能量: " + str(player_stats.get_current_energy()) + "/" + str(player_stats.get_max_energy()) + "\n"
+	text += "基础攻击力: " + str(player_stats.get_base_attack()) + "\n"
+	text += "幸运值: " + str(player_stats.get_luck()) + "\n"
+	return text
+
+# ==================== 信号处理函数 ====================
+
+# 玩家生命值改变
+func _on_player_hp_changed(current: int, max_hp: int):
+	emit_signal("player_hp_changed", current, max_hp)
+
+# 玩家能量改变
+func _on_player_energy_changed(current: int, max_energy: int):
+	emit_signal("energy_changed", current, max_energy)
+
+# 玩家等级改变
+func _on_player_level_changed(level: int):
+	print("玩家等级提升至: ", level)
+
+# 玩家经验值改变
+func _on_player_exp_changed(current: int, required: int):
+	pass  # 可以在这里添加经验值变化的处理 

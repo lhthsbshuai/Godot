@@ -1,3 +1,47 @@
 [
-	
+	{
+		"id": 1,
+		"name": "哥布林",
+		"hp": 30,
+		"attack": 8,
+		"intent": "攻击",
+		"description": "一个弱小的哥布林，攻击力不高但数量众多。",
+		"actions": [
+			{
+				"name": "普通攻击",
+				"damage": 8,
+				"description": "对玩家造成8点伤害"
+			}
+		]
+	},
+	{
+		"id": 2,
+		"name": "兽人战士",
+		"hp": 50,
+		"attack": 12,
+		"intent": "攻击",
+		"description": "一个强壮的兽人战士，攻击力较高。",
+		"actions": [
+			{
+				"name": "重击",
+				"damage": 12,
+				"description": "对玩家造成12点伤害"
+			}
+		]
+	},
+	{
+		"id": 3,
+		"name": "魔法师",
+		"hp": 40,
+		"attack": 15,
+		"intent": "攻击",
+		"description": "一个神秘的魔法师，掌握强大的魔法。",
+		"actions": [
+			{
+				"name": "火球术",
+				"damage": 15,
+				"description": "对玩家造成15点伤害"
+			}
+		]
+	}
 ]

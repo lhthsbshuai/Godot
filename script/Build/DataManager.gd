@@ -28,6 +28,13 @@ func load_all_data():
 	all_equipments = load_json_data("res://data/all_equipments.json")
 	all_enemys = load_json_data("res://data/all_enemys.json")
 	
+	print("数据加载完成:")
+	print("  卡牌数量: ", all_cards.size())
+	print("  职业数量: ", all_careers.size())
+	print("  神器数量: ", all_artifacts.size())
+	print("  装备数量: ", all_equipments.size())
+	print("  敌人数量: ", all_enemys.size())
+	
 	emit_signal("data_loaded")
 
 # 加载JSON数据
@@ -72,4 +79,15 @@ func search_cards_by_name(search_text: String) -> Array:
 	for card in all_cards:
 		if search_text.to_lower() in card.get("name", "").to_lower():
 			search_results.append(card)
-	return search_results 
+	return search_results
+
+# 获取所有敌人数据
+func get_all_enemies() -> Array:
+	return all_enemys
+
+# 根据ID获取敌人数据
+func get_enemy_by_id(enemy_id: int) -> Dictionary:
+	for enemy in all_enemys:
+		if enemy.get("id") == enemy_id:
+			return enemy
+	return {} 

@@ -14,7 +14,7 @@ signal card_exited()
 
 # 节点引用
 @onready var card_image: TextureRect = $CardImage
-@onready var card_name: Label = $CardName
+@onready var card_name: RichTextLabel = $CardName
 @onready var card_cost: Label = $CardCost
 
 func _ready():
@@ -61,7 +61,8 @@ func update_count_display():
 	# 如果有数量标签，可以在这里添加
 	# 或者通过修改卡牌名称来显示数量
 	if card_name and card_count > 1:
-		card_name.text = card_data.get("name", "未知卡牌") + " x" + str(card_count)
+		# 使用BBCode为数量部分添加荧光的深蓝色
+		card_name.text = card_data.get("name", "未知卡牌") + " [color=#0080FF]x" + str(card_count) + "[/color]"
 
 # 设置卡牌数量
 func set_card_count(count: int):

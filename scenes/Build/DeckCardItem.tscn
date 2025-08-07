@@ -14,7 +14,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="CardName" type="Label" parent="."]
+[node name="CardName" type="RichTextLabel" parent="."]
 layout_mode = 1
 anchors_preset = 12
 anchor_top = 1.0
@@ -25,6 +25,8 @@ offset_top = -30.0
 offset_right = -5.0
 offset_bottom = -5.0
 grow_horizontal = 2
+bbcode_enabled = true
+fit_content = true
 
 [node name="CardCost" type="Label" parent="."]
 layout_mode = 1

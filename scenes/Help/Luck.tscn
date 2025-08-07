@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3 uid="uid://ciu6wx6bql1hr"]
+
+[ext_resource type="Script" uid="uid://cvi20irp32eyf" path="res://script/Help/Luck.gd" id="1_8egvj"]
+
+[node name="Luck" type="Node2D"]
+script = ExtResource("1_8egvj")

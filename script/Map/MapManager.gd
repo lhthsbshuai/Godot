@@ -17,10 +17,10 @@ var node_data: Array = [
 	{"id": 0, "name": "起点", "enemy_id": 1, "position": Vector2(100, 300)},
 	{"id": 1, "name": "森林守卫", "enemy_id": 2, "position": Vector2(300, 300)},
 	{"id": 2, "name": "洞穴巨魔", "enemy_id": 3, "position": Vector2(500, 300)},
-	{"id": 3, "name": "暗影刺客", "enemy_id": 4, "position": Vector2(700, 300)},
-	{"id": 4, "name": "火焰法师", "enemy_id": 5, "position": Vector2(900, 300)},
-	{"id": 5, "name": "冰霜巨人", "enemy_id": 6, "position": Vector2(1100, 300)},
-	{"id": 6, "name": "最终Boss", "enemy_id": 7, "position": Vector2(1300, 300)}
+	{"id": 3, "name": "暗影刺客", "enemy_id": 1, "position": Vector2(700, 300)},
+	{"id": 4, "name": "火焰法师", "enemy_id": 2, "position": Vector2(900, 300)},
+	{"id": 5, "name": "冰霜巨人", "enemy_id": 3, "position": Vector2(1100, 300)},
+	{"id": 6, "name": "最终Boss", "enemy_id": 1, "position": Vector2(1300, 300)}
 ]
 
 # 信号
@@ -58,6 +58,12 @@ func unlock_next_node():
 	if next_node < TOTAL_NODES and next_node not in unlocked_nodes:
 		unlocked_nodes.append(next_node)
 		emit_signal("node_unlocked", next_node)
+
+# 解锁指定节点
+func unlock_node(node_id: int):
+	if node_id >= 0 and node_id < TOTAL_NODES and node_id not in unlocked_nodes:
+		unlocked_nodes.append(node_id)
+		emit_signal("node_unlocked", node_id)
 
 # 完成当前节点
 func complete_current_node():

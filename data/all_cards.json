@@ -238,5 +238,45 @@
 		"cost": 8,
 		"description": "获得30点护甲，免疫下回合所有伤害。",
 		"image_path": "res://assets/cards/ultimate_defense.png"
+	},
+	{
+		"id": 1001,
+		"name": "普通攻击",
+		"type": "攻击",
+		"cost": 1,
+		"description": "造成等同于基础攻击力的伤害。",
+		"image_path": "res://assets/cards/normal_attack.jpg"
+	},
+	{
+		"id": 1002,
+		"name": "双重攻击",
+		"type": "攻击",
+		"cost": 2,
+		"description": "造成等同于基础攻击力的伤害2次。",
+		"image_path": "res://assets/cards/double_attack.jpg"
+	},
+	{
+		"id": 1003,
+		"name": "盾牌格挡",
+		"type": "技能",
+		"cost": 1,
+		"description": "获得等同于基础攻击力的护甲。",
+		"image_path": "res://assets/cards/shield_guard.jpg"
+	},
+	{
+		"id": 1004,
+		"name": "小回复术",
+		"type": "技能",
+		"cost": 1,
+		"description": "回复等同于基础攻击力的生命值。",
+		"image_path": "res://assets/cards/minor_heal.jpg"
+	},
+	{
+		"id": 1005,
+		"name": "愤怒",
+		"type": "技能",
+		"cost": 1,
+		"description": "本回合内，使基础攻击力*2。",
+		"image_path": "res://assets/cards/angry.jpg"
 	}
 ]

@@ -19,8 +19,8 @@ extends Control
 @onready var clear_deck_button: Button = $MainContainer/RightPanel/ButtonContainer/ClearDeck
 @onready var card_detail_panel: Panel = $CardDetailPanel
 @onready var message_panel: Panel = $MessagePanel
-@onready var message_label: Label = $MessagePanel/MessageLabel
-@onready var ok_button: Button = $MessagePanel/OKButton
+@onready var message_label: Label = $MessagePanel/MessageContent/MessageLabel
+@onready var ok_button: Button = $MessagePanel/MessageContent/OKButton
 
 # 管理器引用
 var data_manager: DataManager
@@ -275,7 +275,8 @@ func set_detail_panel_content(card_data: Dictionary):
 	# 设置卡牌描述（从JSON的description字段获取）
 	if detail_description:
 		var description = card_data.get("description", "")
-		detail_description.text = description
+		# 使用BBCode格式化文本，确保更好的显示效果
+		detail_description.text = "[center]" + description + "[/center]"
 		# print("显示卡牌描述: ", description)
 	
 	# 设置卡牌费用
@@ -289,6 +290,8 @@ func set_detail_panel_content(card_data: Dictionary):
 			var texture = load(image_path)
 			if texture:
 				detail_image.texture = texture
+				# 确保图片正确缩放
+				detail_image.expand_mode = TextureRect.EXPAND_FIT_WIDTH_PROPORTIONAL
 			else:
 				detail_image.texture = load("res://assets/default_card.jpg")
 		else:
@@ -328,17 +331,25 @@ func _on_deck_changed():
 
 # 卡组无效
 func _on_deck_invalid(message: String):
-	show_message(message)
+	show_message(message, "卡组错误")
 
 # 卡组已满
 func _on_deck_full():
-	show_message("卡组已满！")
+	show_message("卡组已满！", "卡组错误")
 
 # 显示消息
-func show_message(message: String):
-	if message_panel and message_label:
-		message_label.text = message
+func show_message(message: String, title: String = "提示"):
+	if message_panel:
+		var message_label = message_panel.get_node_or_null("MessageContent/MessageLabel")
+		if message_label:
+			message_label.text = message
+		# 设置标题
+		var title_label = message_panel.get_node_or_null("MessageContent/MessageTitle")
+		if title_label:
+			title_label.text = title
 		message_panel.visible = true
+		# 确保消息面板在最上层
+		message_panel.z_index = 100
 
 # 确认按钮
 func _on_ok_button_pressed():

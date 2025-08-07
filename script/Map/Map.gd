@@ -41,6 +41,9 @@ func _ready():
 	# 加载进度
 	map_manager.load_progress()
 	
+	# 检查战斗结果
+	check_battle_result()
+	
 	# 更新显示
 	update_map_display()
 
@@ -171,6 +174,12 @@ func update_battle_button():
 			var is_completed = map_manager.is_node_completed(map_manager.current_node)
 			battle_button.visible = not is_completed
 			battle_button.text = "与 " + current_node_data.get("name", "敌人") + " 战斗"
+			print("更新战斗按钮 - 当前节点: ", map_manager.current_node, " 名称: ", current_node_data.get("name"), " 已完成: ", is_completed, " 按钮可见: ", not is_completed)
+		else:
+			print("警告: 当前节点数据为空")
+			battle_button.visible = false
+	else:
+		print("警告: 战斗按钮未找到")
 
 # 节点解锁
 func _on_node_unlocked(node_id: int):
@@ -244,6 +253,31 @@ func _on_reset_button_pressed():
 	
 	print("进度已重置")
 
+# 检查战斗结果
+func check_battle_result():
+	if Engine.has_meta("battle_victory") and Engine.get_meta("battle_victory", false):
+		print("检测到战斗胜利，完成当前节点")
+		
+		# 完成当前节点
+		map_manager.complete_current_node()
+		
+		# 解锁下一个节点
+		var next_node_index = map_manager.current_node + 1
+		if next_node_index < map_manager.get_all_nodes().size():
+			map_manager.unlock_node(next_node_index)
+			print("解锁下一个节点: ", next_node_index)
+			
+			# 自动移动到下一个节点
+			map_manager.current_node = next_node_index
+			print("自动移动到下一个节点: ", next_node_index)
+		else:
+			print("已到达最后一个节点")
+		
+		# 清除战斗结果
+		Engine.set_meta("battle_victory", false)
+		Engine.set_meta("completed_enemy_id", 0)
+		
+		print("节点完成，可以进入下一个节点")
 
 
 # 处理输入

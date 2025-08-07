@@ -1,0 +1,62 @@
+{
+	"base_stats": {
+		"base_hp": 100,
+		"base_attack": 10,
+		"base_mana_cap": 3,
+		"luck": 0
+	},
+	"level_system": {
+		"max_level": 10,
+		"current_level": 1,
+		"current_exp": 0,
+		"exp_to_next_level": 100,
+		"level_growth": {
+			"2": {
+				"hp_growth": 150,
+				"attack_growth": 10,
+				"mana_growth": 0
+			},
+			"3": {
+				"hp_growth": 130,
+				"attack_growth": 10,
+				"mana_growth": 1
+			},
+			"4": {
+				"hp_growth": 120,
+				"attack_growth": 10,
+				"mana_growth": 0
+			},
+			"5": {
+				"hp_growth": 100,
+				"attack_growth": 5,
+				"mana_growth": 1
+			},
+			"6": {
+				"hp_growth": 100,
+				"attack_growth": 5,
+				"mana_growth": 0
+			},
+			"7": {
+				"hp_growth": 50,
+				"attack_growth": 5,
+				"mana_growth": 0
+			},
+			"8": {
+				"hp_growth": 50,
+				"attack_growth": 5,
+				"mana_growth": 1
+			},
+			"9": {
+				"hp_growth": 50,
+				"attack_growth": 3,
+				"mana_growth": 0
+			},
+			"10": {
+				"hp_growth": 50,
+				"attack_growth": 2,
+				"mana_growth": 1
+			}
+		}
+	},
+	"description": "默认玩家属性配置，包含基础属性和等级成长系统"
+}
