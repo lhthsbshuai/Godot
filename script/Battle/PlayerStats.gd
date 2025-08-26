@@ -43,7 +43,6 @@ func load_from_default_config():
 		if parse_result == OK:
 			var config_data = json.data
 			apply_config_data(config_data)
-			print("成功加载默认玩家属性配置")
 		else:
 			print("JSON解析错误: ", config_path)
 	else:
@@ -113,10 +112,7 @@ func calculate_level_stats():
 			base_attack = base_attack + total_attack_bonus
 			max_energy = base_mana + total_mana_bonus
 			
-			print("等级 ", current_level, " 属性计算完成:")
-			print("  生命值: ", base_hp, " + ", total_hp_bonus, " = ", max_hp)
-			print("  攻击力: ", base_attack, " + ", total_attack_bonus, " = ", base_attack)
-			print("  能量值: ", base_mana, " + ", total_mana_bonus, " = ", max_energy)
+
 
 # 获取指定等级的成长数据
 func get_level_growth(level: int) -> Dictionary:
@@ -253,11 +249,10 @@ func consume_energy(amount: int) -> bool:
 # 回合开始
 func on_turn_start():
 	set_current_energy(max_energy)
-	print("回合开始，能量恢复至: ", current_energy)
 
 # 回合结束
 func on_turn_end():
-	print("回合结束")
+	pass
 
 # ==================== 状态检查 ====================
 

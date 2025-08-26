@@ -30,7 +30,8 @@ signal battle_started(enemy_id: int)
 signal map_completed
 
 func _ready():
-	pass
+	# 从全局状态恢复地图进度
+	restore_from_global_state()
 
 # 获取当前节点数据
 func get_current_node_data() -> Dictionary:
@@ -50,14 +51,26 @@ func is_node_unlocked(node_id: int) -> bool:
 
 # 检查节点是否已完成
 func is_node_completed(node_id: int) -> bool:
-	return node_id in completed_nodes
+	var completed = node_id in completed_nodes
+	print("检查节点 ", node_id, " 是否已完成: ", completed, " (已完成节点列表: ", completed_nodes, ")")
+	return completed
 
 # 解锁下一个节点
 func unlock_next_node():
 	var next_node = current_node + 1
+	print("尝试解锁下一个节点: ", next_node)
+	print("总节点数: ", TOTAL_NODES)
+	print("已解锁节点: ", unlocked_nodes)
+	
 	if next_node < TOTAL_NODES and next_node not in unlocked_nodes:
 		unlocked_nodes.append(next_node)
+		print("成功解锁节点: ", next_node)
 		emit_signal("node_unlocked", next_node)
+	else:
+		if next_node >= TOTAL_NODES:
+			print("下一个节点超出总节点数范围")
+		if next_node in unlocked_nodes:
+			print("下一个节点已经在已解锁列表中")
 
 # 解锁指定节点
 func unlock_node(node_id: int):
@@ -67,8 +80,13 @@ func unlock_node(node_id: int):
 
 # 完成当前节点
 func complete_current_node():
+	print("=== 完成当前节点开始 ===")
+	print("当前节点: ", current_node)
+	print("已完成节点列表: ", completed_nodes)
+	
 	if current_node not in completed_nodes:
 		completed_nodes.append(current_node)
+		print("节点 ", current_node, " 已添加到已完成列表")
 		emit_signal("node_completed", current_node)
 		
 		# 解锁下一个节点
@@ -77,6 +95,17 @@ func complete_current_node():
 		# 检查是否完成所有节点
 		if completed_nodes.size() >= TOTAL_NODES:
 			emit_signal("map_completed")
+	else:
+		print("节点 ", current_node, " 已经在已完成列表中")
+	
+	print("完成节点后 - 已完成节点: ", completed_nodes)
+	print("完成节点后 - 已解锁节点: ", unlocked_nodes)
+	
+	# 保存状态到全局
+	save_to_global_state()
+	print("状态已保存到全局")
+	
+	print("=== 完成当前节点结束 ===")
 
 # 移动到下一个节点
 func move_to_next_node():
@@ -101,29 +130,25 @@ func reset_map():
 	unlocked_nodes = [0]
 	completed_nodes = []
 
-# 保存地图进度
-func save_progress():
-	var save_data = {
-		"current_node": current_node,
-		"unlocked_nodes": unlocked_nodes,
-		"completed_nodes": completed_nodes
-	}
-	
-	var file = FileAccess.open("user://map_progress.json", FileAccess.WRITE)
-	if file:
-		file.store_string(JSON.stringify(save_data))
-		file.close()
+# 保存到全局状态
+func save_to_global_state():
+	Engine.set_meta("map_current_node", current_node)
+	Engine.set_meta("map_unlocked_nodes", unlocked_nodes)
+	Engine.set_meta("map_completed_nodes", completed_nodes)
+	print("保存状态到全局 - 当前节点: ", current_node, " 已解锁: ", unlocked_nodes, " 已完成: ", completed_nodes)
 
-# 加载地图进度
-func load_progress():
-	var file = FileAccess.open("user://map_progress.json", FileAccess.READ)
-	if file:
-		var json_string = file.get_as_text()
-		file.close()
-		var json = JSON.new()
-		var parse_result = json.parse(json_string)
-		if parse_result == OK:
-			var data = json.data
-			current_node = data.get("current_node", 0)
-			unlocked_nodes = data.get("unlocked_nodes", [0])
-			completed_nodes = data.get("completed_nodes", []) 
+# 从全局状态恢复
+func restore_from_global_state():
+	print("=== 恢复地图状态 ===")
+	if Engine.has_meta("map_current_node"):
+		current_node = Engine.get_meta("map_current_node", 0)
+		unlocked_nodes = Engine.get_meta("map_unlocked_nodes", [0])
+		completed_nodes = Engine.get_meta("map_completed_nodes", [])
+		print("从全局状态恢复 - 当前节点: ", current_node, " 已解锁: ", unlocked_nodes, " 已完成: ", completed_nodes)
+	else:
+		# 如果没有保存的状态，使用默认值
+		current_node = 0
+		unlocked_nodes = [0]
+		completed_nodes = []
+		print("使用默认状态 - 当前节点: ", current_node, " 已解锁: ", unlocked_nodes, " 已完成: ", completed_nodes)
+	print("=== 地图状态恢复完成 ===") 

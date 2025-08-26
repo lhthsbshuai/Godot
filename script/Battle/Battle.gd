@@ -55,7 +55,6 @@ func initialize_managers():
 	
 	# 等待数据加载完成
 	await data_manager.data_loaded
-	print("数据管理器初始化完成")
 
 # 连接信号
 func connect_signals():
@@ -82,11 +81,13 @@ func connect_signals():
 
 # 初始化战斗
 func initialize_battle():
-	# 设置默认敌人ID（如果还没有设置的话）
-	if current_enemy_id == 0:
+	# 从全局状态获取敌人ID
+	if Engine.has_meta("current_enemy_id"):
+		current_enemy_id = Engine.get_meta("current_enemy_id", 1)
+		print("从全局状态获取敌人ID: ", current_enemy_id)
+	else:
 		current_enemy_id = 1
-	
-	print("初始化战斗，敌人ID: ", current_enemy_id)
+		print("使用默认敌人ID: ", current_enemy_id)
 	
 	# 加载玩家卡组（这里应该从DeckBuilder获取）
 	load_player_deck()
@@ -108,7 +109,6 @@ func load_player_deck():
 	
 	# 尝试加载保存的卡组
 	if deck_builder.load_deck("default"):
-		print("成功加载保存的卡组")
 		# 将卡组数据转换为卡牌对象数组
 		var saved_deck = deck_builder.get_current_deck()
 		player_deck = []
@@ -127,10 +127,7 @@ func load_player_deck():
 					for i in range(count):
 						player_deck.append(card_data)
 					break
-		
-		print("卡组加载完成，共 ", player_deck.size(), " 张牌")
 	else:
-		print("未找到保存的卡组，使用默认卡组")
 		# 使用默认卡组
 		player_deck = []
 		var all_cards = data_manager.get_all_cards()
@@ -138,25 +135,17 @@ func load_player_deck():
 		# 添加一些示例卡牌到卡组
 		for i in range(min(20, all_cards.size())):
 			player_deck.append(all_cards[i])
-		
-		print("默认卡组加载完成，共 ", player_deck.size(), " 张牌")
 
 # 加载敌人数据
 func load_enemy_data():
 	var all_enemies = data_manager.get_all_enemies()
-	print("加载敌人数据，当前敌人ID: ", current_enemy_id)
-	print("可用敌人数量: ", all_enemies.size())
 	
 	# 查找指定ID的敌人
 	for enemy_data in all_enemies:
-		print("检查敌人ID: ", enemy_data.get("id"), " 名称: ", enemy_data.get("name"))
 		if enemy_data.get("id") == current_enemy_id:
 			# 设置敌人数据到战斗管理器
 			battle_manager.set_enemy_data(enemy_data)
-			print("成功加载敌人: ", enemy_data.get("name", ""))
 			return
-	
-	print("警告: 未找到ID为 ", current_enemy_id, " 的敌人")
 
 # 更新显示
 func update_display():
@@ -210,9 +199,6 @@ func update_player_info():
 		detail_info += "手牌: " + str(battle_manager.player_hand.size())
 		
 		player_detail.text = detail_info
-		print("PlayerDetails已更新: ", detail_info)
-	else:
-		print("警告: player_detail节点未找到")
 
 # 更新卡牌显示
 func update_card_display():
@@ -245,7 +231,7 @@ func _on_card_clicked(card_data: Dictionary):
 # 卡牌悬停
 func _on_card_hovered(card_data: Dictionary):
 	# 可以显示卡牌详细信息
-	print("悬停卡牌: ", card_data.get("name", ""))
+	pass
 
 # 卡牌离开
 func _on_card_exited():
@@ -309,59 +295,52 @@ func update_mana_display(current: int, max_energy: int):
 # 战斗结束
 func _on_battle_ended(victory: bool):
 	if victory:
-		print("战斗胜利！")
 		# 进入下一个战斗节点
 		enter_next_battle_node()
 	else:
-		print("战斗失败！")
 		# 显示失败消息面板
 		show_failure_message()
 
 # 显示失败消息
 func show_failure_message():
-	print("显示失败消息面板")
 	if message_panel and message_label:
 		message_label.text = "失败"
 		message_panel.visible = true
 		# 确保消息面板在最上层
 		message_panel.z_index = 100
-		print("失败消息面板已显示")
-	else:
-		print("警告: MessagePanel或MessageLabel未找到")
 
 # 确认按钮处理
 func _on_ok_button_pressed():
-	print("确认按钮被点击")
 	if message_panel:
 		message_panel.visible = false
-		print("消息面板已隐藏")
 		# 返回主菜单
 		if get_tree():
 			get_tree().change_scene_to_file("res://scenes/Main.tscn")
-			print("正在返回主菜单")
-		else:
-			print("警告: get_tree()返回null")
-	else:
-		print("警告: MessagePanel未找到")
 
 # 进入下一个战斗节点
 func enter_next_battle_node():
-	print("战斗胜利，通知地图管理器节点完成")
+	print("=== 战斗胜利处理开始 ===")
+	print("当前敌人ID: ", current_enemy_id)
 	
-	# 使用一个简单的全局变量来传递战斗结果
-	# 在Godot中，我们可以使用Autoload或者直接使用全局变量
-	
-	# 方法：使用全局变量
 	# 设置全局变量表示战斗胜利
 	if not Engine.has_meta("battle_victory"):
 		Engine.set_meta("battle_victory", true)
 		Engine.set_meta("completed_enemy_id", current_enemy_id)
+		print("设置战斗胜利元数据 - 新设置")
 	else:
 		Engine.set_meta("battle_victory", true)
 		Engine.set_meta("completed_enemy_id", current_enemy_id)
+		print("设置战斗胜利元数据 - 更新")
+		print("战斗胜利元数据已设置")
 	
-	print("战斗结果已保存，返回地图")
+	# 清除敌人ID
+	Engine.set_meta("current_enemy_id", 0)
+	print("已清除敌人ID")
 	
 	# 返回地图，让玩家选择下一个节点
 	if get_tree():
-		get_tree().change_scene_to_file("res://scenes/Map/Map.tscn") 
+		get_tree().change_scene_to_file("res://scenes/Map/Map.tscn")
+		print("正在返回地图场景")
+	else:
+		print("警告: get_tree()返回null")
+	print("=== 战斗胜利处理结束 ===") 

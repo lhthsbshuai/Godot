@@ -105,7 +105,6 @@ func draw_cards(count: int):
 			player_hand.append(card)
 		else:
 			# 如果牌堆空了，无法继续抽牌
-			print("牌堆已空，无法继续抽牌")
 			break
 	
 	emit_signal("hand_changed", player_hand)
@@ -125,7 +124,6 @@ func check_hand_limit():
 			player_discard.append(discarded_card)
 		emit_signal("hand_changed", player_hand)
 		emit_signal("discard_changed", player_discard.size())
-		print("手牌超过限制，丢弃 ", excess_cards, " 张牌到弃牌区")
 
 # 洗牌弃牌区（暂时保留，供特殊卡牌效果使用）
 func reshuffle_discard():
@@ -134,7 +132,6 @@ func reshuffle_discard():
 		player_discard.clear()
 		player_deck.shuffle()
 		emit_signal("discard_changed", player_discard.size())
-		print("弃牌区洗牌，牌堆现在有 ", player_deck.size(), " 张牌")
 
 # 开始玩家回合
 func start_player_turn():
@@ -176,14 +173,13 @@ func execute_enemy_action():
 			var damage = action.get("damage")
 			enemy_intent = action.get("name", "攻击")
 			
-			print("敌人执行行动: ", enemy_intent, "，造成 ", damage, " 点伤害")
 			player_take_damage(damage)
 		else:
 			# 如果没有行动数据，不造成伤害
-			print("敌人没有行动数据")
+			pass
 	else:
 		# 如果没有敌人数据，不造成伤害
-		print("没有敌人数据")
+		pass
 	
 	# 切换到玩家回合
 	start_player_turn()
@@ -242,8 +238,6 @@ func execute_card_effect(card_data: Dictionary):
 	# 使用卡牌效果管理器执行效果
 	if card_effect_manager:
 		card_effect_manager.execute_card_effect(card_data)
-	else:
-		print("卡牌效果管理器未初始化")
 
 # 结束战斗
 func end_battle(victory: bool):
@@ -281,7 +275,7 @@ func _on_player_energy_changed(current: int, max_energy: int):
 
 # 玩家等级改变
 func _on_player_level_changed(level: int):
-	print("玩家等级提升至: ", level)
+	pass
 
 # 玩家经验值改变
 func _on_player_exp_changed(current: int, required: int):

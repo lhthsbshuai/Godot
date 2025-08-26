@@ -28,12 +28,7 @@ func load_all_data():
 	all_equipments = load_json_data("res://data/all_equipments.json")
 	all_enemys = load_json_data("res://data/all_enemys.json")
 	
-	print("数据加载完成:")
-	print("  卡牌数量: ", all_cards.size())
-	print("  职业数量: ", all_careers.size())
-	print("  神器数量: ", all_artifacts.size())
-	print("  装备数量: ", all_equipments.size())
-	print("  敌人数量: ", all_enemys.size())
+
 	
 	emit_signal("data_loaded")
 

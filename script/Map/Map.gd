@@ -3,7 +3,7 @@ extends Node2D
 # 主地图场景脚本 - 负责整体地图管理
 
 # 管理器引用
-var map_manager: MapManager
+var map_manager
 
 	# 节点引用
 @onready var player: MapPlayer = $Player
@@ -26,8 +26,13 @@ var camera_start_pos: Vector2
 
 func _ready():
 	# 初始化地图管理器
-	map_manager = preload("res://script/Map/MapManager.gd").new()
-	add_child(map_manager)
+	var MapManagerScript = load("res://script/Map/MapManager.gd")
+	if MapManagerScript:
+		map_manager = MapManagerScript.new()
+		add_child(map_manager)
+	else:
+		print("错误: 无法加载MapManager脚本")
+		return
 	
 	# 加载地图节点场景
 	map_node_scene = preload("res://scenes/Map/MapNode.tscn") if ResourceLoader.exists("res://scenes/Map/MapNode.tscn") else null
@@ -37,9 +42,6 @@ func _ready():
 	
 	# 初始化地图
 	initialize_map()
-	
-	# 加载进度
-	map_manager.load_progress()
 	
 	# 检查战斗结果
 	check_battle_result()
@@ -174,12 +176,10 @@ func update_battle_button():
 			var is_completed = map_manager.is_node_completed(map_manager.current_node)
 			battle_button.visible = not is_completed
 			battle_button.text = "与 " + current_node_data.get("name", "敌人") + " 战斗"
-			print("更新战斗按钮 - 当前节点: ", map_manager.current_node, " 名称: ", current_node_data.get("name"), " 已完成: ", is_completed, " 按钮可见: ", not is_completed)
+			print("战斗按钮状态 - 当前节点: ", map_manager.current_node, " 名称: ", current_node_data.get("name"), " 已完成: ", is_completed, " 按钮可见: ", not is_completed)
 		else:
-			print("警告: 当前节点数据为空")
 			battle_button.visible = false
-	else:
-		print("警告: 战斗按钮未找到")
+			print("战斗按钮状态 - 当前节点数据为空")
 
 # 节点解锁
 func _on_node_unlocked(node_id: int):
@@ -204,8 +204,10 @@ func _on_battle_button_pressed():
 
 # 战斗开始
 func _on_battle_started(enemy_id: int):
+	print("开始战斗 - 敌人ID: ", enemy_id, " 当前节点: ", map_manager.current_node)
+	# 设置全局敌人ID
+	Engine.set_meta("current_enemy_id", enemy_id)
 	# 跳转到战斗场景
-	print("开始战斗，敌人ID: ", enemy_id)
 	get_tree().change_scene_to_file("res://scenes/Battle/Battle.tscn")
 
 # 模拟战斗胜利
@@ -233,8 +235,6 @@ func _on_map_completed():
 
 # 返回按钮点击
 func _on_back_button_pressed():
-	# 保存进度
-	map_manager.save_progress()
 	# 这里应该返回主菜单或上一个场景
 	print("返回主菜单")
 
@@ -242,11 +242,6 @@ func _on_back_button_pressed():
 func _on_reset_button_pressed():
 	# 重置地图进度
 	map_manager.reset_map()
-	
-	# 删除保存文件
-	var dir = DirAccess.open("user://")
-	if dir:
-		dir.remove("map_progress.json")
 	
 	# 重新初始化地图显示
 	update_map_display()
@@ -256,28 +251,45 @@ func _on_reset_button_pressed():
 # 检查战斗结果
 func check_battle_result():
 	if Engine.has_meta("battle_victory") and Engine.get_meta("battle_victory", false):
-		print("检测到战斗胜利，完成当前节点")
+		print("=== 战斗结果检查开始 ===")
+		print("当前节点索引: ", map_manager.current_node)
+		print("已完成节点: ", map_manager.completed_nodes)
+		print("已解锁节点: ", map_manager.unlocked_nodes)
 		
-		# 完成当前节点
+		# 记录当前节点索引
+		var current_node_index = map_manager.current_node
+		
+		# 完成当前节点（这会自动解锁下一个节点）
 		map_manager.complete_current_node()
 		
-		# 解锁下一个节点
-		var next_node_index = map_manager.current_node + 1
+		print("完成节点后 - 已完成节点: ", map_manager.completed_nodes)
+		print("完成节点后 - 已解锁节点: ", map_manager.unlocked_nodes)
+		
+		# 自动移动到下一个节点
+		var next_node_index = current_node_index + 1
+		print("计算下一个节点索引: ", current_node_index, " + 1 = ", next_node_index)
+		print("总节点数量: ", map_manager.get_all_nodes().size())
+		
 		if next_node_index < map_manager.get_all_nodes().size():
-			map_manager.unlock_node(next_node_index)
-			print("解锁下一个节点: ", next_node_index)
-			
-			# 自动移动到下一个节点
 			map_manager.current_node = next_node_index
-			print("自动移动到下一个节点: ", next_node_index)
+			print("成功移动到节点: ", next_node_index)
+			# 保存状态到全局
+			map_manager.save_to_global_state()
+			print("移动后状态已保存到全局")
 		else:
 			print("已到达最后一个节点")
+		
+		print("最终状态 - 当前节点: ", map_manager.current_node)
+		print("最终状态 - 已完成节点: ", map_manager.completed_nodes)
+		print("最终状态 - 已解锁节点: ", map_manager.unlocked_nodes)
 		
 		# 清除战斗结果
 		Engine.set_meta("battle_victory", false)
 		Engine.set_meta("completed_enemy_id", 0)
 		
-		print("节点完成，可以进入下一个节点")
+		# 更新地图显示
+		update_map_display()
+		print("=== 战斗结果检查完成 ===")
 
 
 # 处理输入
@@ -327,4 +339,4 @@ func _input(event):
 # 保存进度
 func _notification(what):
 	if what == NOTIFICATION_WM_CLOSE_REQUEST:
-		map_manager.save_progress() 
+		pass 
